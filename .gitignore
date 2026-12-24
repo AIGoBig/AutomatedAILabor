@@ -3,15 +3,22 @@ __pycache__/
 *.py[cod]
 *$py.class
 venv/
+.venv/
 .env
 *.db
 backend.log
 *.log
+logs/
 nohup.out
+backend/workspace/
 .DS_Store
 
 # Frontend
 node_modules/
 .next/
 out/
-.DS_Store
+.env.local
+.env.*.local
+
+# Local IDE / Agent artifacts
+.agent/

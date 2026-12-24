@@ -42,7 +42,10 @@ async def code_node(state: AgentState, config: RunnableConfig):
     prompt_text = f"User Request: {query}\n\nPlease generate the implementation."
 
     report_content = ""
-    models_to_try = [model_id, "gemini-3-flash", "gemini-3-pro-low", "gemini-2.5-flash"]
+    default_model = os.getenv("DEFAULT_MODEL")
+    models_to_try = list(dict.fromkeys(
+        m for m in [default_model, model_id, "gemini-3-flash", "gemini-3-pro-low", "gemini-2.5-flash"] if m
+    ))
     
     max_retries = 3
     retry_delay = 2

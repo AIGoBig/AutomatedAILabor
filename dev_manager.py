@@ -15,8 +15,20 @@ FRONTEND_DIR = os.path.join(ROOT_DIR, "frontend")
 NODE_PATHS = "/usr/bin:/usr/local/bin:/opt/homebrew/bin"
 os.environ["PATH"] = NODE_PATHS + ":" + os.environ.get("PATH", "")
 
-# Backend Python - use conda environment
-BACKEND_PYTHON = os.path.expanduser("~/.conda/envs/ailabor/bin/python3")
+# Backend Python - prefer explicit env var, then local backend/venv, then current interpreter
+def _resolve_backend_python():
+    env_py = os.getenv("BACKEND_PYTHON")
+    if env_py and os.path.exists(env_py):
+        return env_py
+    for candidate in (
+        os.path.join(BACKEND_DIR, "venv", "bin", "python3"),
+        os.path.join(BACKEND_DIR, ".venv", "bin", "python3"),
+    ):
+        if os.path.exists(candidate):
+            return candidate
+    return sys.executable
+
+BACKEND_PYTHON = _resolve_backend_python()
 
 # Commands
 BACKEND_CMD = [

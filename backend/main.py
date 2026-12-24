@@ -43,21 +43,21 @@ app = FastAPI()
 async def health_check():
     return {"status": "ok", "version": "1.0.0-v2-dev"}
 
+DEFAULT_CORS_ORIGINS = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+]
+extra_cors = [
+    origin.strip()
+    for origin in os.getenv("CORS_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-        "http://localhost:8000",
-        "http://127.0.0.1:8000",
-        "http://172.18.165.218:3002",
-        "http://172.18.165.218:3000",
-        "http://ecodeai.com:3002",
-        "http://ecodeai.com:3000",
-        "http://ecodeai.com",
-        "http://labor.ecodeai.com",
-        "http://api.ecodeai.com",
-    ],
+    allow_origins=list(dict.fromkeys(DEFAULT_CORS_ORIGINS + extra_cors)),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -67,7 +67,7 @@ class JobRequestModel(BaseModel):
     type: str
     goal: str
     email: Optional[str] = None
-    model: Optional[str] = "glm-5"
+    model: Optional[str] = os.getenv("DEFAULT_MODEL", "gpt-4o-mini")
 
 class JobResponseModel(BaseModel):
     job_id: str
@@ -501,7 +501,7 @@ def read_users_me(current_user: Optional[User] = Depends(get_current_user_option
     """Return user info if authenticated, or anonymous session if not."""
     if current_user:
         return {"id": current_user.id, "email": current_user.email}
-    return {"id": "anonymous", "email": "user@labor.ecodeai.com"}
+    return {"id": "anonymous", "email": os.getenv("DEFAULT_USER_EMAIL", "guest@ailabor.local")}
 
 @app.get("/api/models")
 def list_available_models():

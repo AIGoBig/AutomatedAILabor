@@ -35,7 +35,10 @@ async def generate_node(state: AgentState, config: RunnableConfig):
     prompt_text = f"Start your report with a clear title.\n\nQuery: {query}\n\nSearch Results:\n{results}"
     system_message = "You are a professional research assistant. Write a comprehensive report based on the provided search results."
 
-    models_to_try = [model_id, "gemini-3-flash", "gemini-3-pro-low", "gemini-2.5-flash"]
+    default_model = os.getenv("DEFAULT_MODEL")
+    models_to_try = list(dict.fromkeys(
+        m for m in [default_model, model_id, "gemini-3-flash", "gemini-3-pro-low", "gemini-2.5-flash"] if m
+    ))
     report_content = None
     
     if openai_key:
